@@ -25,7 +25,6 @@ int main()
     }
     file.close();
 
-    cout << input << "\n";
     cout << find_fewest_instructions(input);
 
     return 0;
@@ -33,56 +32,43 @@ int main()
 
 int find_fewest_instructions(const string &barcode)
 {
-    for (int pattern_size = 1; pattern_size < barcode.size(); pattern_size++)
+    const int n = barcode.size();
+    vector<pair<int, char>> known;
+
+    for (int i = 0; i < n; i++)
     {
-        bool flag = true;
-        vector<int> letter_position(pattern_size, -1);
-        for (int i = 0; i < barcode.size(); i++)
+        if (barcode[i] != '?')
         {
-            if (barcode[i] == '?')
-                continue;
+            known.emplace_back(i, barcode[i]);
+        }
+    }
 
-            int letter_conversion = convert_char_to_value(barcode[i]);
-            int pattern_position = i % pattern_size;
-            if (letter_position[pattern_position] == -1)
+    vector<char> letter_position(n, '\0');
+
+    for (int pattern_size = 1; pattern_size < n; pattern_size++)
+    {
+        fill(letter_position.begin(), letter_position.begin() + pattern_size, '\0');
+        bool valid = true;
+
+        for (const auto &[i, character] : known)
+        {
+            char &slot = letter_position[i % pattern_size];
+            if (slot == '\0')
             {
-                letter_position[pattern_position] = letter_conversion;
-                continue;
+                slot = character;
             }
-
-            if (letter_position[pattern_position] != letter_conversion)
+            else if (slot != character)
             {
-                flag = false;
+                valid = false;
                 break;
             }
         }
 
-        if (flag)
+        if (valid)
         {
             return pattern_size;
         }
     }
 
-    return barcode.size();
-}
-
-int convert_char_to_value(const char &character)
-{
-    switch (character)
-    {
-    case 'r':
-        return 0;
-    case 'o':
-        return 1;
-    case 'y':
-        return 2;
-    case 'g':
-        return 3;
-    case 'b':
-        return 4;
-    case 'v':
-        return 5;
-    default:
-        return 0;
-    }
+    return n;
 }
