@@ -69,7 +69,7 @@ vector<tuple<string, string, vector<string>>> parse_input(const vector<string> &
     return res;
 }
 
-void print_data(const std::vector<std::tuple<std::string, std::string, std::vector<std::string>>> &data)
+void print_data(const vector<tuple<string, string, vector<string>>> &data)
 {
     for (const auto &[first, second, items] : data)
     {
@@ -82,6 +82,49 @@ void print_data(const std::vector<std::tuple<std::string, std::string, std::vect
 
         std::cout << "])\n";
     }
+}
+
+void print_tuple(const tuple<string, string, vector<string>> &tup)
+{
+    std::cout << "(" << get<0>(tup) << ", " << get<1>(tup) << ", [";
+
+    for (size_t i = 0; i < get<2>(tup).size(); ++i)
+    {
+        std::cout << get<2>(tup)[i] << (i + 1 < get<2>(tup).size() ? ", " : "");
+    }
+
+    std::cout << "])\n";
+}
+
+bool are_dependencies_found(map<string, pair<int, int>> dependency_map, string arg1, string arg2 = "")
+{
+    if (dependency_map.find(arg1) == dependency_map.end())
+    {
+        return false;
+    }
+
+    if (arg2 != "" && dependency_map.find(arg2) == dependency_map.end())
+    {
+        return false;
+    }
+
+    return true;
+}
+
+const tuple<string, string, vector<string>> &find_id(const vector<tuple<string, string, vector<string>>> &input, const string &id)
+{
+    for (const auto &el : input)
+    {
+        if (get<0>(el) == id)
+            return el; // Should always be found
+    }
+}
+
+pair<int, int> solve(map<string, pair<int, int>> &dependency_map, const vector<tuple<string, string, vector<string>>> &input)
+{
+    const auto &shovel = find_id(input, "SHOVEL");
+    print_tuple(shovel);
+    return {0, 0};
 }
 
 int main()
@@ -103,7 +146,8 @@ int main()
 
     // Solve needs to find the shovel ID and recursively solve for the coordinates of its dependencies
     vector<tuple<string, string, vector<string>>> parsed = parse_input(input);
-    print_data(parsed);
+    map<string, pair<int, int>> dependency_map;
+    solve(dependency_map, parsed);
 
     return 0;
 }
