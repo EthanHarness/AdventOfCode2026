@@ -149,10 +149,13 @@ int main()
     }
     file.close();
 
+    // Parsing needs to support multiple instructions
+    // Id's that aren't in instruction but are dependency need to have a way of being found
+    // The way is likely through relative or between instructions (probably relative at minimum)
     map<string, tuple<string, vector<string>>> parsed = parse_input(input);
     map<string, pair<int, int>> dependency_map;
 
-    print_data(parsed);
+    // print_data(parsed);
 
     string goal = "X";
     pair<int, int> coords = find_id_location(dependency_map, goal, parsed);
